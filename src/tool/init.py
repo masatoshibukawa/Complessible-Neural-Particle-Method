@@ -85,10 +85,20 @@ def plotInitialCondition(x, y, u0, idu1, BC_type, x_min, x_max, y_min, y_max, di
     plt.savefig(os.path.join(dir_path, BC_type + '.png'))
     plt.close()
 
-def createList(x, y, x_min, x_max, y_min, y_max, dir_path):
+def createList(x, y, x_min, x_max, y_min, y_max, dir_path, test_case='damBreak'):
     '''
     グリッドのエッジを削除する
     グリッドの原点(x, y) = (0, 0)を削除する
+
+    test_case による境界の違い:
+      damBreak      … 壁は x=x_min と y=y_min。自由表面(p=0)は y=y_max と x=x_max。
+      hydrostatic   … 壁は x=x_min, x=x_max, y=y_min。自由表面(p=0)は y=y_max のみ。
+                      右側面を閉じることで流体は静止したままとなり、解析解
+                      p(y) = rho_0 * g * (H - y) と直接比較できる。
+      damBreak_wall … 初期条件は damBreak と完全に同一（この関数では分岐しない）。
+                      右壁 x=tank_width は初期の水柱 [0, L] の外側にあるため、
+                      初期状態では境界条件に一切現れない。水塊が到達した時点で
+                      Simulator._applyRightWall が動的に境界条件へ組み込む。
     '''
     id_u1_x = np.where(x == x_min)[0] # (40)
     id_u1_y = np.where(y == y_min)[0] # (20)
@@ -104,18 +114,26 @@ def createList(x, y, x_min, x_max, y_min, y_max, dir_path):
     id_u1_x = np.where(x == x_min)[0] # (39)
     id_u1_y = np.where(y == y_min)[0] # (39)
 
+    if test_case == 'hydrostatic':
+        # 右側面も壁なので、x方向に固定する粒子として併合する
+        id_u1_x = np.unique(np.concatenate([id_u1_x, np.where(x == x_max)[0]]))
+
     '''
     圧力の境界条件に該当する点を取得する
     自由表面に接している点を取得する
     '''
-    id_u1_p_x = np.where(y == y_max)[0] # (20)
-    id_u1_p_y = np.where(x == x_max)[0] # (40)
+    if test_case == 'hydrostatic':
+        # 自由表面は上面のみ
+        id_u1_p = np.where(y == y_max)[0]
+    else:
+        id_u1_p_x = np.where(y == y_max)[0] # (20)
+        id_u1_p_y = np.where(x == x_max)[0] # (40)
 
-    # 重複したidを削除する
-    common_value = np.intersect1d(id_u1_p_x, id_u1_p_y)
-    id_common    = np.where(id_u1_p_x==common_value)[0]
-    id_u1_p_x    = np.delete(id_u1_p_x, id_common)
-    id_u1_p      = np.concatenate([id_u1_p_x, id_u1_p_y], axis=0) # (59)
+        # 重複したidを削除する
+        common_value = np.intersect1d(id_u1_p_x, id_u1_p_y)
+        id_common    = np.where(id_u1_p_x==common_value)[0]
+        id_u1_p_x    = np.delete(id_u1_p_x, id_common)
+        id_u1_p      = np.concatenate([id_u1_p_x, id_u1_p_y], axis=0) # (59)
     '''Flatten position vector'''
     x = x.flatten()[:, None] # (799, 1)
     y = y.flatten()[:, None] # (799, 1)
@@ -202,8 +220,9 @@ def dam_break_initialize(dir_path_timeStep, dir_path_figure, args):
     x_alpha, y_alpha = np.meshgrid(x_tmp_2, y_tmp_2) #(60543, 1), (60543, 1)
 
     # x_sim, y_simから原点を削除したx, yを返す
-    x_sim, y_sim = createList(x_sim, y_sim, x_min, x_max, y_min, y_max, dir_path_figure)[0:2] # (799, 1), (799, 1)
-    x_alpha, y_alpha, id_u1_x, id_free_x, id_u1_y, id_free_y, id_u1_p, id_free_p, T = createList(x_alpha, y_alpha, x_min, x_max, y_min, y_max, dir_path_figure)
+    test_case = getattr(args, 'test_case', 'damBreak')
+    x_sim, y_sim = createList(x_sim, y_sim, x_min, x_max, y_min, y_max, dir_path_figure, test_case)[0:2] # (799, 1), (799, 1)
+    x_alpha, y_alpha, id_u1_x, id_free_x, id_u1_y, id_free_y, id_u1_p, id_free_p, T = createList(x_alpha, y_alpha, x_min, x_max, y_min, y_max, dir_path_figure, test_case)
 
     '''
     x_alpha,    (60543, 1) # 全粒子のx座標
