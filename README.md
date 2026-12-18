@@ -1,5 +1,9 @@
 # Compressible Neural Particle Method (cNPM)
 [![DOI](https://zenodo.org/badge/1024126343.svg)](https://doi.org/10.5281/zenodo.16310223)
+
+This repository contains the code for the paper:
+M. Shibukawa, N. Ozaki, M. Berthet, "Weakly compressible neural particle method for fluid flows simulation via physics-informed neural networks", *Results in Engineering* 33 (2027) 114726. https://doi.org/10.1016/j.rineng.2026.114726
+
 ## Overview
 A PyTorch implementation of Neural Particle Methods for fluid dynamics simulations, including both incompressible (NPM) and compressible (cNPM) formulations for dam break scenarios.
 The code supports:
@@ -193,6 +197,23 @@ Results are saved to `database_path/project_name/result_directory_name/`:
 - **NPM**: Use for incompressible flow scenarios, faster computation, established validation
 - **cNPM**: Use when density variations are important, compressible effects are significant, or pressure-density coupling is required
 
+
+## Citation
+If you use this code, please cite the paper:
+
+```bibtex
+@article{Shibukawa2027wcNPM,
+  author  = {Shibukawa, Masato and Ozaki, Naoya and Berthet, Maximilien},
+  title   = {Weakly compressible neural particle method for fluid flows simulation via physics-informed neural networks},
+  journal = {Results in Engineering},
+  volume  = {33},
+  pages   = {114726},
+  year    = {2027},
+  doi     = {10.1016/j.rineng.2026.114726}
+}
+```
+
+The software itself is archived on Zenodo: https://doi.org/10.5281/zenodo.16310223
 
 ## Credits and Citations
 This project extends the Physics-Informed Neural Networks (PINNs) framework by Maziar Raissi et al. to Neural Particle Methods (NPM) in PyTorch, focusing on compressible fluid dynamics.

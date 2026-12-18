@@ -1,8 +1,31 @@
-cff-version: 1.0.0
-message: "Cite as"
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+type: software
 authors:
   - family-names: Shibukawa
     given-names: Masato
     orcid: https://orcid.org/0009-0004-0645-4246
 title: "Complessible-Neural-Particle-Method"
-doi: https://doi.org/10.5281/zenodo.16310223
+doi: 10.5281/zenodo.16310223
+repository-code: "https://github.com/masatoshibukawa/Complessible-Neural-Particle-Method"
+license: MIT
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Shibukawa
+      given-names: Masato
+      orcid: https://orcid.org/0009-0004-0645-4246
+    - family-names: Ozaki
+      given-names: Naoya
+      orcid: https://orcid.org/0000-0002-8445-1575
+    - family-names: Berthet
+      given-names: Maximilien
+      orcid: https://orcid.org/0000-0002-6152-2641
+  title: "Weakly compressible neural particle method for fluid flows simulation via physics-informed neural networks"
+  journal: "Results in Engineering"
+  volume: 33
+  start: 114726
+  year: 2027
+  month: 3
+  doi: 10.1016/j.rineng.2026.114726
+  url: "https://doi.org/10.1016/j.rineng.2026.114726"
